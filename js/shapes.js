@@ -1,4 +1,5 @@
 // 부품 그림: 모두 이 프로젝트에서 새로 그린 도형이다. 좌표계는 1000x1000.
+const MORE = (typeof window === 'undefined') ? require('./parts-face.js') : window.CMMore;
 const HEAD = { x: 500, y: 390, rx: 262, ry: 212 };
 
 // 점들을 부드러운 닫힌 곡선으로 잇는다.
@@ -44,6 +45,7 @@ const FACES = [
 const BODIES = [
   ['기본', {}], ['통통', { w: 1.2, c: .08, s: .5 }], ['날씬', { w: .82 }], ['짧은', { w: 1.05, h: .84 }], ['배불뚝이', { w: 1.12, c: .22, s: .45, t: .12 }],
   ['세모', { t: .3, w: 1.1 }], ['네모', { n: 3.3 }], ['복슬', { b: .06, k: 12 }],
+  ...MORE.BODIES,
 ];
 
 // 귀: 왼쪽 귀를 그리면 오른쪽은 뒤집어 쓴다. 원점은 얼굴 윤곽선 위의 점, 위쪽이 -y, 바깥쪽이 -x.
@@ -73,10 +75,11 @@ const EARS = [
   ['새싹', { top: 1, own: '#8CCB6B', o: 'M-8,30L-7,-40Q-78,-40 -92,-104Q-26,-118 0,-60Q20,-124 92,-108Q86,-42 8,-40L8,30Z', i: '' }],
   ['잔머리', { top: 1, o: 'M-42,30Q-56,-30 -24,-84Q-14,-40 -2,-26Q6,-78 44,-104Q32,-48 42,30Z', i: '' }],
   ['유니콘', { top: 1, front: 1, own: '#FFD66B', o: 'M-36,62L-4,-122Q0,-130 4,-122L36,62Q0,78 -36,62Z', i: 'M-26,22L17,-34L22,-8L-31,48Z' }],
+  ...MORE.EARS,
 ];
 
 // 눈: 왼쪽 눈 기준. m 은 좌우 방향(-1/1), K 는 선 색, C 는 눈동자 색
-const st = (w = 11) => `fill="none" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
+const { st } = MORE.tools;
 const EYES = [
   ['점', (m, K, C) => `<circle r="19" fill="${C}"/>`],
   ['작은 점', (m, K, C) => `<circle r="12" fill="${C}"/>`],
@@ -98,6 +101,7 @@ const EYES = [
   ['빙글', (m, K) => `<path d="M0,0Q12,-10 14,4Q10,22 -8,16Q-28,4 -16,-18Q8,-38 32,-12Q42,24 10,38" stroke="${K}" ${st(8)}/>`],
   ['울먹', (m, K, C) => `<ellipse rx="33" ry="37" fill="${C}"/><circle cx="-9" cy="-13" r="12" fill="#fff"/><path d="M-26,16Q0,4 26,16Q16,38 0,38Q-16,38 -26,16Z" fill="#9ADCFF"/>`],
   ['화난', (m, K, C) => `<path d="M${-30 * m},4L${28 * m},-22Q${34 * m},26 0,28Q${-28 * m},26 ${-30 * m},4Z" fill="#fff" stroke="${K}" stroke-width="9" stroke-linejoin="round"/><circle cy="7" r="11" fill="${C}"/>`],
+  ...MORE.EYES,
 ];
 const BROWS = [
   ['없음', null], ['기본', (m, K) => `<path d="M-24,4Q0,-10 24,4" stroke="${K}" ${st(9)}/>`],
@@ -106,8 +110,9 @@ const BROWS = [
   ['콩', (m, K) => `<ellipse rx="15" ry="9" fill="${K}"/>`],
   ['화남', (m, K) => `<path d="M${-26 * m},14L${24 * m},-12" stroke="${K}" ${st(12)}/>`],
   ['슬픔', (m, K) => `<path d="M${-24 * m},-10Q${4 * m},-6 ${26 * m},12" stroke="${K}" ${st(9)}/>`],
-  ['짱구', (m, K) => `<path d="M-34,12Q-18,-16 6,-12Q30,-8 36,10" stroke="${K}" ${st(22)}/>`],
+  ['둥근 왕눈썹', (m, K) => `<path d="M-34,12Q-18,-16 6,-12Q30,-8 36,10" stroke="${K}" ${st(22)}/>`],
   ['한쪽 올림', (m, K) => `<path d="M-24,${m > 0 ? -14 : 6}Q0,${m > 0 ? -34 : 0} 24,${m > 0 ? -16 : 6}" stroke="${K}" ${st(9)}/>`],
+  ...MORE.BROWS,
 ];
 const NOSES = [
   ['없음', null], ['점', K => `<ellipse rx="9" ry="7" fill="${K}"/>`], ['타원', K => `<ellipse rx="19" ry="13" fill="${K}"/>`],
@@ -119,6 +124,7 @@ const NOSES = [
   ['부리', K => `<path d="M-46,0Q0,-34 46,0Q0,34 -46,0Z" fill="#FFB02E" stroke="${K}" stroke-width="9" stroke-linejoin="round"/><path d="M-36,2Q0,14 36,2" stroke="${K}" ${st(7)}/>`],
   ['코알라', K => `<ellipse cy="-6" rx="27" ry="42" fill="${K}"/>`],
   ['사람', K => `<path d="M-4,-10Q14,4 -4,9" stroke="${K}" ${st(7)}/>`],
+  ...MORE.NOSES,
 ];
 const TONGUE = '#FF7D8E';
 const MOUTHS = [
@@ -139,6 +145,7 @@ const MOUTHS = [
   ['토끼 이', K => `<path d="M-13,6H13V25Q7,29 0,25Q-7,29 -13,25Z" fill="#fff" stroke="${K}" stroke-width="6"/><path d="M0,7V25" stroke="${K}" stroke-width="4"/><path d="M-30,-4Q0,18 30,-4" stroke="${K}" ${st(9)}/>`],
   ['냠냠', K => `<path d="M-26,-2Q-22,16 0,12Q22,16 26,-2" stroke="${K}" ${st(9)}/><circle cx="34" cy="8" r="6" fill="#C98B4E"/><circle cx="-36" cy="12" r="5" fill="#C98B4E"/>`],
   ['삐죽', K => `<path d="M-22,10L0,-6L22,10" stroke="${K}" ${st(9)}/>`],
+  ...MORE.MOUTHS,
 ];
 const CHEEKS = [
   ['없음', null], ['동그라미', (m, c) => `<circle r="32" fill="${c}"/>`], ['타원', (m, c) => `<ellipse rx="42" ry="25" fill="${c}"/>`],
@@ -146,6 +153,7 @@ const CHEEKS = [
   ['하트', (m, c) => `<path d="M0,28C-48,-6 -28,-38 0,-16C28,-38 48,-6 0,28Z" fill="${c}"/>`],
   ['수염', (m, c, K) => `<path d="M${10 * m},-14L${58 * m},-24M${10 * m},0L${62 * m},0M${10 * m},14L${58 * m},24" stroke="${K}" ${st(7)}/>`],
   ['주근깨', (m, c, K) => `<g fill="${K}" opacity=".45"><circle cx="-16" r="5"/><circle cx="2" cy="-9" r="5"/><circle cx="16" cy="3" r="5"/></g>`],
+  ...MORE.CHEEKS,
 ];
 // 무늬: 얼굴 안쪽에만 보인다. c 는 무늬 색, 셋째 값은 '자동' 색을 얼굴색보다 얼마나 밝게(+)/어둡게(-) 할지
 const LIGHT = .34, DARK = -.36;
@@ -162,16 +170,17 @@ const PATTERNS = [
   ['반반', c => `<rect x="500" y="0" width="500" height="1000" fill="${c}"/>`, DARK],
   ['점박이', c => `<g fill="${c}"><circle cx="336" cy="288" r="36"/><circle cx="430" cy="222" r="22"/><circle cx="672" cy="272" r="46"/><circle cx="716" cy="400" r="22"/><circle cx="288" cy="396" r="18"/></g>`, DARK],
   ['아래쪽', c => `<rect x="100" y="452" width="800" height="400" fill="${c}"/>`, LIGHT],
+  ...MORE.PATTERNS,
 ];
 // 머리카락: f 앞머리 모양, b 뒷머리
 const HAIRS = [
   ['없음', null], ['뱅', { f: 'bang' }], ['일자뱅 단발', { f: 'flat', b: 'bob' }], ['가르마 단발', { f: 'part', b: 'bob' }], ['긴 생머리', { f: 'part', b: 'long' }],
   ['일자뱅 긴머리', { f: 'flat', b: 'long' }], ['양갈래', { f: 'bang', b: 'twin' }], ['양 똥머리', { f: 'flat', b: 'buns' }], ['똥머리', { f: 'part', b: 'bun' }],
   ['삐죽머리', { f: 'spike', b: 'spike' }], ['뽀글머리', { f: 'curl', b: 'curl' }], ['바가지', { f: 'bowl' }], ['포니테일', { f: 'side', b: 'pony' }], ['옆가르마', { f: 'side' }], ['짧은 머리', { f: 'short' }],
+  ...MORE.HAIRS,
 ];
 // 꼬리: 몸 뒤에 놓이고 팔 바깥으로 보인다. C 몸 색, K 선 색
-const tube = (d, C, K, w) => `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${d}" stroke="${K}" stroke-width="${w + 24}"/><path d="${d}" stroke="${C}" stroke-width="${w}"/></g>`;
-const edge = K => `stroke="${K}" stroke-width="12" stroke-linejoin="round"`;
+const { tube, edge } = MORE.tools;
 const FOX = 'M620,884Q700,936 792,862Q862,780 814,664Q802,640 784,662Q746,722 700,756Q640,800 620,884Z';
 const TAILS = [
   ['없음', null],
@@ -180,6 +189,7 @@ const TAILS = [
   ['여우', (C, K) => `<path d="${FOX}" fill="${C}"/><path d="M832,734Q828,696 814,664Q802,640 784,662Q764,692 740,720Q770,716 784,742Q806,720 832,734Z" fill="#FFF6E8"/><path d="${FOX}" fill="none" ${edge(K)}/>`],
   ['돼지', (C, K) => tube('M640,850Q740,856 748,808Q746,774 716,784Q694,802 720,826Q762,850 806,812', C, K, 16)],
   ['악마', (C, K) => tube('M620,884Q778,904 790,756', C, K, 14) + `<path d="M790,664Q800,712 846,748Q812,744 790,762Q768,744 734,748Q780,712 790,664Z" fill="${C}" ${edge(K)}/>`],
+  ...MORE.TAILS,
 ];
 
 if (typeof module !== 'undefined' && module.exports) module.exports = { HEAD, smooth, blobPoint, blob, FACES, BODIES, EARS, EYES, BROWS, NOSES, MOUTHS, CHEEKS, PATTERNS, HAIRS, TAILS };

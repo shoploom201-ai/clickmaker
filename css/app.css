@@ -151,3 +151,5 @@ nav button.on{background:var(--sel);color:var(--ink)}
 .installbar{display:flex;gap:12px;align-items:center;padding:10px 14px;background:#4A2E1F;color:#fff;font-size:15px;line-height:1.5}
 .installbar span{flex:1}
 .installbar button{color:#4A2E1F;background:#fff;flex:none}
+
+.sect{grid-column:1/-1;font-size:16px;margin:10px 2px 0}

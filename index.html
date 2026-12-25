@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko" data-app>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>클릭메이커 — 나만의 캐릭터·이모티콘 만들기</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="클릭메이커">
+<meta name="theme-color" content="#FFFAF1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header>
+  <div class="logo">클릭메이커</div>
+  <span class="state hide" id="state"></span>
+  <button id="linkBtn">📱 태블릿 연결</button>
+  <button id="undo" aria-label="되돌리기">↶</button>
+  <button id="redo" aria-label="다시 하기">↷</button>
+  <button id="reset">초기화</button>
+  <button id="rand">🎲 랜덤</button>
+  <button id="download" class="go">⬇ 받기</button>
+</header>
+<main>
+  <nav>
+    <button data-mode="char" class="on"><span class="i">🧸</span>캐릭터</button>
+    <button data-mode="emo"><span class="i">💬</span>이모티콘</button>
+    <button data-mode="cut"><span class="i">✂️</span>자르기</button>
+  </nav>
+  <div class="stage">
+    <div class="canvaswrap check" id="preview"></div>
+    <div class="bgrow" id="bgrow">
+      <button class="sw tp on" data-bg="transparent" aria-label="배경 투명"></button>
+      <button class="sw" data-bg="#FFFFFF" style="background:#fff" aria-label="배경 흰색"></button>
+      <button class="sw" data-bg="#FFE9A8" style="background:#FFE9A8" aria-label="배경 노랑"></button>
+      <button class="sw" data-bg="#BFE3FF" style="background:#BFE3FF" aria-label="배경 하늘"></button>
+      <button class="sw" data-bg="#FFC9D6" style="background:#FFC9D6" aria-label="배경 분홍"></button>
+      <button class="sw" data-bg="#D6F0C2" style="background:#D6F0C2" aria-label="배경 연두"></button>
+      <button class="sw" data-bg="#1E1E28" style="background:#1E1E28" aria-label="배경 검정"></button>
+    </div>
+  </div>
+
+  <section class="panel" id="panelChar">
+    <div class="cats" id="cats"></div>
+    <div class="addbar"><button id="drawAdd"></button><button id="backupBtn" aria-label="내 부품 백업">📁</button></div>
+    <div class="colors" id="colors"></div>
+    <div class="grid" id="optgrid"></div>
+  </section>
+
+  <section class="panel hide" id="panelEmo">
+    <div class="pad">
+      <h3>이모티콘 24종</h3>
+      <p>칸을 누르면 글자를 고칠 수 있어요.</p>
+      <label class="mineflag hide" id="emoMine"><input type="checkbox" id="emoMineOn" checked> 내가 그린 눈·입 그대로 쓰기</label>
+      <div class="rowbtn"><button class="go" id="emoZip">⬇ 24장 ZIP</button><button id="emoSheet">⬇ 한 장 시트</button></div>
+    </div>
+    <div class="emogrid" id="emogrid"></div>
+  </section>
+
+  <section class="panel hide" id="panelCut">
+    <div class="pad">
+      <h3>스티커 시트 자르기</h3>
+      <p>6×4 시트(투명 배경 PNG)를 올리면 740×640 크기 24장으로 잘라요.</p>
+      <button class="drop" id="drop">시트 고르기 (PC 는 끌어다 놓아도 돼요)</button>
+      <input type="file" id="cutFile" accept="image/png,image/webp" class="hide">
+      <div id="cutInfo"></div>
+      <div class="rowbtn"><button class="go" id="cutZip" disabled>⬇ 24장 ZIP</button><button id="cutGuide">⬇ 빈 가이드</button></div>
+    </div>
+    <div class="emogrid" id="cutGrid"></div>
+  </section>
+</main>
+
+<div class="modalbg" id="modalbg">
+  <div class="modal">
+    <h3>캐릭터 받기</h3>
+    <p>크기를 고르고 받으세요. 모두 투명 배경 PNG 예요.</p>
+    <div class="sizes" id="sizes"></div>
+    <div class="opt2"><span>흰 테두리</span><div class="seg" id="outlineSeg"><button data-o="0" class="on">없음</button><button data-o="1">넣기</button></div>
+      <label class="hide" id="thickRow">굵기 <b id="thVal">12</b> <input type="range" id="thick" min="4" max="40" value="12"></label></div>
+    <div class="foot"><button id="mClose">닫기</button><button id="mZip">전체 크기 ZIP</button><button class="go" id="mSave">⬇ 받기</button></div>
+  </div>
+</div>
+
+<div class="modalbg" id="backupbg">
+  <div class="modal">
+    <h3>내 부품 백업</h3>
+    <p>그린 부품을 파일 하나로 받아 두거나, 받아 둔 파일에서 불러와요.</p>
+    <div class="foot"><button>닫기</button><button id="backupIn">불러오기</button><button class="go" id="backupOut">파일로 받기</button></div>
+  </div>
+</div>
+
+<div class="modalbg" id="linkbg">
+  <div class="modal link">
+    <h3>태블릿으로 쓰기</h3>
+    <div id="linkon">
+      <p>태블릿 카메라로 QR 을 비추거나 주소를 입력하세요.<br>이 PC 와 같은 와이파이여야 해요.</p>
+      <div id="linkqr"></div><b id="linkurl"></b><p id="linkstate"></p>
+    </div>
+    <p id="linkoff" class="hide">폴더 안의 <b>태블릿으로 쓰기</b> 파일을 더블클릭하면 QR 이 나와요.</p>
+    <div class="foot"><button id="linkClose">닫기</button></div>
+  </div>
+</div>
+
+<div class="drawscreen" id="drawbg" role="dialog" aria-label="부품 그리기">
+  <div class="drawarea check"><div class="ghost" id="drawghost"></div><canvas id="drawcv" width="1000" height="1000"></canvas></div>
+  <div class="drawside">
+    <div class="drawtop"><h3>부품 그리기</h3><button id="drawCancel">닫기</button><button class="go" id="drawSave">저장</button></div>
+    <div class="cats" id="drawcats"></div>
+    <p id="drawhint"></p>
+    <div class="tools">
+      <div class="seg" id="penSeg"><button data-t="pen">✏️ 펜</button><button data-t="erase">🧽 지우개</button><button data-t="fill">🪣 채우기</button></div>
+      <button id="drawUndo" aria-label="되돌리기">↶</button><button id="drawRedo" aria-label="다시 하기">↷</button><button id="drawClear">전체 지우기</button>
+    </div>
+    <div class="tools"><div class="palette" id="penPalette"></div><input type="color" id="penColor" aria-label="다른 색 고르기"></div>
+    <div class="tools">
+      <label class="szwrap">굵기<input type="range" id="penSize" min="3" max="80" value="14"><span><i id="penDot"></i></span></label>
+      <button class="toggle" id="mirrorOn">↔ 좌우 똑같이</button><button class="toggle" id="fingerOn">✋ 손가락</button>
+      <label class="ghosttoggle"><input type="checkbox" id="ghostOn" checked> 밑그림</label>
+    </div>
+    <div class="live"><div><small>저장하면 이렇게 보여요</small><div id="drawlive"></div></div><div class="customlist" id="customlist"></div></div>
+  </div>
+</div>
+<input type="file" id="importFile" accept="application/json,.json" class="hide">
+<div class="toast" id="toast" role="status"></div>
+
+<script src="js/vendor/jszip.min.js"></script>
+<script src="js/vendor/perfect-freehand.js"></script>
+<script src="js/vendor/qrcode.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/shapes.js"></script>
+<script src="js/render.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ink.js"></script>
+<script src="js/export.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/connect.js"></script>
+<script src="js/device.js"></script>
+<script src="js/app.js"></script>
+<script src="js/install.js"></script>
+</body>
+</html>

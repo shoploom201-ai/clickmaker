@@ -1,4 +1,4 @@
-:root{--bg:#FFFBF3;--panel:#fff;--ink:#3A2E1E;--sub:#7D6C5C;--line:#EADFCE;--accent:#F6B93B;--accent2:#D9681A;--sel:#FFF2D6;--chk:#E9E9E9}
+:root{--bg:#FFF8EF;--panel:#FFFEFB;--ink:#2B2520;--sub:#796B61;--line:#EADCCB;--accent:#FFC43D;--accent2:#E8612D;--sel:#FFF1CF;--chk:#EAE5DC}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{overscroll-behavior:none}
 body{font-family:'Jua','Apple SD Gothic Neo','Noto Sans KR',sans-serif;background:var(--bg);color:var(--ink);height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
@@ -14,7 +14,7 @@ input[type=range]{accent-color:var(--accent);height:36px}
 
 /* 머리말 */
 header{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex-shrink:0}
-.logo{font-size:22px;color:var(--accent2);white-space:nowrap;margin-right:auto}
+.logo{font-size:23px;color:var(--accent2);white-space:nowrap;margin-right:auto;letter-spacing:-.5px}.logo small{display:inline-block;margin-left:6px;padding:3px 8px 4px;border-radius:99px;background:#2B2520;color:#FFF7EA;font:700 10px/1 'Jua',sans-serif;vertical-align:4px;letter-spacing:0}
 .state{font:12px sans-serif;color:#2F6B2A;background:#E6F4DF;border-radius:99px;padding:5px 10px;white-space:nowrap}
 .state.off{color:#9A2D1F;background:#FCE4DF}
 
@@ -74,6 +74,8 @@ nav button.on{background:var(--sel);color:var(--ink)}
 .modal h3{font-size:19px;margin-bottom:4px}
 .modal p{font:14px/1.6 sans-serif;color:var(--sub);margin-bottom:12px}
 .sizes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.packtitle{font-size:14px;color:var(--ink);margin:16px 0 7px}.platforms{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}.platforms button{text-align:left;padding:9px 10px;border-radius:12px;background:#FFF8E8;border-color:#EBD7AE}.platforms button b{display:block;font-size:14px;color:var(--accent2)}.platforms button span{display:block;font:11px/1.35 sans-serif;color:var(--sub);margin-top:2px}.platforms button:hover{border-color:var(--accent2);background:#FFF1CF}
+@media(max-width:520px){.platforms{grid-template-columns:1fr}.logo small{display:none}}
 .size b{display:block;font-weight:400}
 .size span{font:12px sans-serif;color:var(--sub)}
 .size.on{border-color:var(--accent2);background:var(--sel)}

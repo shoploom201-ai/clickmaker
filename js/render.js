@@ -5,10 +5,10 @@
   const { edge } = ((typeof window === 'undefined') ? require('./parts-face.js') : window.CMMore).tools;
   const { HEAD, blob, blobPoint, FACES, BODIES, EARS, EYES, BROWS, NOSES, MOUTHS, CHEEKS, PATTERNS, HAIRS, TAILS } = S;
 
-  const PAL = { 동물: { line: '#4A2E1E' }, 사람: { line: '#5A3A28' }, 쪼꼬미: { line: '#5B4A45' } };
-  const FACE_COLORS = ['#D39A64', '#C8824B', '#8C5A3C', '#FBD9BE', '#FFFFFF', '#F3E8DA', '#B8B2AC', '#3C3A38', '#F6C945', '#E89AB0', '#9FD0E8', '#A6D98B', '#C8A6E0', '#FF9E7A'];
-  const HAIR_COLORS = ['#3A2B22', '#5A3A28', '#86543A', '#C98A3C', '#E8C06A', '#8A8A8A', '#2E2E36', '#B65B4A', '#6A4E8C', '#D98AA6'];
-  const ACC = ['#FF8FA3', '#FFB0C0', '#FF6F8B', '#FFD36B', '#9AD1F0', '#B6E39A', '#C9A6E6'];
+  const PAL = { 사람: { line: '#1E1A18' } };
+  const FACE_COLORS = ['#FBD6BB', '#F7C9A4', '#F0BA92', '#E8AA80', '#D99A70', '#C9875E', '#F9DCC8', '#FDE5D4', '#B97A55', '#8C5A3C', '#D6E3B8', '#FFD9C2'];
+  const HAIR_COLORS = ['#2B211D', '#3A2B22', '#4A3428', '#6B4632', '#8A5A3A', '#B8733C', '#D9A64A', '#E8C06A', '#7C7C86', '#B65B4A', '#5E4B8B', '#D98AA6'];
+  const ACC = ['#FF8FA3', '#FFB0C0', '#FF6F8B', '#FFD36B', '#9AD1F0', '#B6E39A', '#C9A6E6', '#FF9F68', '#7FD1C1'];
   const FULL = [0, 0, 1000, 1000];
   const STAGE = [-40, -70, 1080, 1080]; // 모자와 효과까지 들어오는 화면 범위
   const BODY = { top: 530, len: 410, hand: 242, foot: 378, belly: 288 };
@@ -47,7 +47,7 @@
     const [x, y] = blobPoint(rad, HEAD.x, HEAD.y, HEAD.rx, HEAD.ry, FACES[cfg.face][1]);
     const folded = right && d.alt, turn = d.lean || 0;
     const place = right ? `translate(${(1000 - x).toFixed(1)},${y.toFixed(1)}) rotate(${turn}) scale(-1,1)` : `translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${-turn})`;
-    const inner = d.i && !folded ? `<path d="${d.i}" fill="${shade(color, d.is || (d.own ? -.18 : .42))}"/>` : d.eye ? `<circle cy="-32" r="40" fill="#fff" ${edge(K, 9)}/><circle cy="-30" r="18" fill="${cfg.eyeColor}"/><circle cx="-6" cy="-37" r="6" fill="#fff"/>` : '';
+    const innerShape = folded ? d.altI : d.i, inner = innerShape ? `<path d="${innerShape}" fill="${d.iFill || shade(color, d.is || (d.own ? -.18 : .42))}"/>` : d.eye ? `<circle cy="-32" r="40" fill="#fff" ${edge(K, 9)}/><circle cy="-30" r="18" fill="${cfg.eyeColor}"/><circle cx="-6" cy="-37" r="6" fill="#fff"/>` : '';
     const rim = `<path d="${folded ? d.alt : d.o}" fill="none" ${edge(K)}/>`;
     return `<g transform="${place}"><path d="${folded ? d.alt : d.o}" fill="${color}"/>${d.eye ? rim + inner : inner + rim}</g>`;
   }
@@ -64,17 +64,17 @@
   function limbs(o, c) {
     const h = o.h || 1, y = BODY.top + BODY.hand * h, k = c.k, x = 178 * Math.min(1, o.w || 1);
     const hand = (cx, a) => `<ellipse cx="${cx}" cy="${y}" rx="${46 * k}" ry="${62 * k}" transform="rotate(${a} ${cx} ${y})"/>`;
-    return `<g fill="${c.C}" ${edge(c.K)}>${hand(500 - x, 24)}${hand(500 + x, -24)}</g>`;
+    return `<g fill="${c.H}" ${edge(c.K)}>${hand(500 - x, 24)}${hand(500 + x, -24)}</g>`;
   }
   const feet = (o, c) => o.stand ? '' : `<g fill="${c.FC2}" ${edge(c.K)}>${[-1, 1].map(s => `<ellipse cx="${500 + s * 82 * Math.min(1, o.w || 1)}" cy="${footY(o, c)}" rx="${60 * c.k}" ry="${44 * c.k}"/>`).join('')}</g>`;
 
   // 부품들이 자리를 잡는 기준점. 얼굴·몸 모양이 바뀌어도 모자·팔·효과가 따라간다.
   function frame(cfg, bd, cloth) {
     const mine = cfg._img || {}, hb = headBox(mine.face ? 0 : cfg.face), h = bd.h || 1, w = bd.w || 1, human = cfg.type === '사람';
-    const ch = Math.max(CHIN, hb.b), bot = BODY.top + BODY.len * h, skin = human ? cfg.clothColor : cfg.faceColor, k = Math.min(1, (h + w) / 2 + .06);
-    const sleeve = cloth && cloth.sleeve ? cloth.color || cfg.clothColor : skin;
+    const ch = Math.max(CHIN, hb.b), bot = BODY.top + BODY.len * h, skin = cfg.faceColor, k = Math.min(1, (h + w) / 2 + .06);
+    const sleeve = cloth && cloth.sleeve ? cloth.color || cfg.clothColor : (human ? cfg.faceColor : cfg.faceColor);
     return {
-      K: cfg.lineColor, FC: cfg.faceColor, FC2: skin, CC: cfg.clothColor, C: sleeve, H: human || sleeve !== skin ? cfg.faceColor : sleeve,
+      K: cfg.lineColor, FC: cfg.faceColor, FC2: skin, CC: cfg.clothColor, C: sleeve, H: cfg.faceColor,
       W: (hb.r - hb.l) / 2, top: hb.t, ch, dy: (hb.b - CHIN) * .5, ey: 392 + (hb.b - CHIN) * .5, sx: (hb.r - hb.l) / (HEAD.rx * 2),
       bw: 196 * w * (.9 + (bd.c || 0)), bot, sy: ch + (bot - ch) * .2, r: 196 * w * (cloth && !cloth.sleeve ? .66 : .52), aw: 34 + 26 * k, k, hold: k * 1.22,
     };
@@ -113,6 +113,7 @@
     bowl: 'M228,396Q220,140 500,130Q780,140 772,396Q762,346 736,336Q500,304 264,336Q238,346 228,396Z',
     side: 'M236,384Q226,144 500,134Q774,144 764,384Q740,300 600,284Q440,276 372,220Q360,300 236,384Z',
     short: 'M238,372Q232,152 500,138Q768,152 762,372Q716,300 652,322Q612,292 560,318Q520,290 480,318Q440,290 396,322Q300,296 238,372Z',
+    wet: 'M238,360Q232,144 500,134Q768,144 762,360Q738,300 686,280Q662,250 638,300Q620,242 582,286Q560,232 522,292Q496,230 458,296Q430,246 398,302Q360,256 322,300Q272,286 238,360Z',
   };
   function curls(color, K) {
     const at = i => { const a = Math.PI * (1 + i / 13); return `<circle cx="${(500 + Math.cos(a) * 268).toFixed(1)}" cy="${(366 + Math.sin(a) * 236).toFixed(1)}" r="62"/>`; };
@@ -122,7 +123,13 @@
   function hair(d, back, cfg, K) {
     const kind = back ? d.b : d.f; if (!kind) return '';
     const b = headBox(cfg.face), sx = (b.r - b.l) / (HEAD.rx * 2), sy = (HEAD.y - b.t) / HEAD.ry;
-    const art = back && kind === 'curl' ? curls(cfg.hairColor, K) : `<path d="${(back ? HAIR_BACK : HAIR_FRONT)[kind]}" fill="${cfg.hairColor}" ${edge(K)}/>`;
+    let art;
+    if (kind === 'strands') {
+      if (back) return '';
+      const ds = ['M438,190Q420,118 374,78', 'M498,178Q502,96 542,44', 'M552,190Q584,126 634,92'];
+      art = ds.map(p => `<path d="${p}" fill="none" stroke="${K}" stroke-width="34" stroke-linecap="round"/><path d="${p}" fill="none" stroke="${cfg.hairColor}" stroke-width="17" stroke-linecap="round"/>`).join('');
+    } else if (back && kind === 'curl') art = curls(cfg.hairColor, K);
+    else art = `<path d="${(back ? HAIR_BACK : HAIR_FRONT)[kind]}" fill="${cfg.hairColor}" ${edge(K)}/>`;
     return `<g transform="translate(500,390) scale(${sx.toFixed(3)},${sy.toFixed(3)}) translate(-500,-390)">${art}</g>`;
   }
 
@@ -160,10 +167,10 @@
     const head = mine.face ? '' : headPath(cfg.face), dy = mine.face ? 0 : (headBox(cfg.face).b - CHIN) * .5;
     const at = (x, y, art) => `<g transform="translate(${x},${(y + dy).toFixed(1)})">${art}</g>`;
     const both = (gap, y, art) => at(500 - gap, y, art(-1)) + at(500 + gap, y, art(1));
-    part('face', () => `<path d="${head}" fill="${FC}"/>`);
+    part('face', () => `<path d="${head}" fill="${FC}"/>` + (head ? clipped(head, `<ellipse cx="500" cy="618" rx="320" ry="120" fill="#6B2918" opacity=".10"/><ellipse cx="400" cy="252" rx="150" ry="78" fill="#fff" opacity=".14"/>`) : ''));
     const pattern = pick(PATTERNS, cfg.pattern), pc = cfg.patternColor || autoPattern(cfg);
     part('pattern', () => { if (!pattern) return ''; const art = at(0, 0, pattern(pc)); return head ? clipped(head, art) : art; }, head);
-    if (head) svg(`<path d="${head}" fill="none" ${edge(K)}/>`);
+    if (head) svg(`<path d="${head}" fill="none" ${edge(K, 15)}/>`);
     if (!mine.ears && ed && ed.front) svg(ears(ed, cfg, K));
 
     const eye = pick(EYES, cfg.eyes), brow = pick(BROWS, cfg.brows), nose = pick(NOSES, cfg.nose), mouth = pick(MOUTHS, cfg.mouth), cheek = pick(CHEEKS, cfg.cheeks);
@@ -174,6 +181,7 @@
     part('nose', () => nose ? at(500, 468, nose(K)) : '');
     part('mouth', () => mouth ? at(500, 520, mouth(K)) : '');
     part('hair', () => hd ? hair(hd, false, cfg, K) : '');
+    if (!mine.ears && ed && ed.front) svg(ears(ed, cfg, K));
     items('face'); items('head'); if (pose && !headOnly) items('side'); svg(act.front); svg(scene.front);
     (mine.props || []).forEach(img => out.push({ img, clip: '' }));
     return out;
@@ -192,24 +200,22 @@
   const ri = n => Math.floor(Math.random() * n), any = a => a[ri(a.length)], maybe = (p, v, or = 0) => Math.random() < p ? v() : or;
   const LISTS = { face: FACES, body: BODIES, ears: EARS, eyes: EYES, brows: BROWS, nose: NOSES, mouth: MOUTHS, cheeks: CHEEKS, pattern: PATTERNS, hair: HAIRS, tail: TAILS, cloth: CLOTHES, pose: POSES, fx: FX };
   const idx = (key, name) => LISTS[key].findIndex(x => x[0] === name);
-  const HUMAN_EARS = idx('ears', '사람');
-  // 어울리게 고른다: 옷·포즈·효과는 가끔만, 머리에 쓰는 것은 하나만
-  function randomConfig(type = any(Object.keys(PAL))) {
-    const human = type === '사람', some = key => 1 + ri(LISTS[key].length - 1), animalEars = () => { const e = some('ears'); return e === HUMAN_EARS ? 1 : e; };
-    const heads = ITEMS.filter(d => d.slot === 'head'), others = ITEMS.filter(d => d.slot !== 'head');
+  const some = key => 1 + ri(LISTS[key].length - 1);
+  function randomConfig() {
+    const animalEars = EARS.map((e, i) => [e, i]).filter(([e]) => e[1] && e[0] !== '사람 귀');
+    const pickedEar = any(animalEars)[1];
     return {
-      type, face: ri(FACES.length), body: ri(BODIES.length), ears: human ? HUMAN_EARS : animalEars(),
-      eyes: ri(EYES.length), brows: maybe(.35, () => some('brows')), nose: human ? any([0, 1, 10]) : ri(NOSES.length), mouth: some('mouth'), cheeks: maybe(.85, () => some('cheeks')),
-      pattern: human ? 0 : maybe(.5, () => some('pattern')), hair: human ? some('hair') : 0, tail: human ? 0 : maybe(.6, () => some('tail')),
-      cloth: maybe(.4, () => some('cloth')), pose: maybe(.7, () => some('pose')), fx: maybe(.25, () => some('fx')),
-      faceColor: human ? any(['#FBD9BE', '#F3C6A6', '#E8B48C']) : any(FACE_COLORS), lineColor: PAL[type].line, eyeColor: '#3A2A20',
-      cheekColor: any(ACC), patternColor: '', hairColor: any(HAIR_COLORS), clothColor: any(ACC), earColor: '',
-      props: [...maybe(.4, () => ['b:' + any(heads).id], []), ...maybe(.25, () => ['b:' + any(others).id], [])],
+      type: '사람', face: ri(FACES.length), body: ri(BODIES.length), ears: pickedEar,
+      eyes: ri(EYES.length), brows: maybe(.8, () => some('brows')), nose: some('nose'), mouth: some('mouth'),
+      cheeks: maybe(.85, () => some('cheeks')), pattern: maybe(.58, () => some('pattern')), hair: maybe(.82, () => some('hair')), tail: 0,
+      cloth: maybe(.86, () => some('cloth')), pose: maybe(.68, () => some('pose')), fx: maybe(.28, () => some('fx')),
+      faceColor: any(FACE_COLORS), lineColor: PAL.사람.line, eyeColor: '#2E211B',
+      cheekColor: any(ACC), patternColor: '', hairColor: any(HAIR_COLORS), clothColor: any(ACC), earColor: '', props: [],
     };
   }
   function preset(i, base) {
     const { items, ...look } = PRESETS[i][1], named = Object.entries(look).map(([k, v]) => [k, LISTS[k] ? idx(k, v) : v]);
-    return { ...base, type: '동물', lineColor: PAL.동물.line, brows: 0, pattern: 0, hair: 0, cloth: 0, fx: 0, patternColor: '', earColor: '', cheekColor: '#FF9DAE', eyeColor: '#3A2A20', ...Object.fromEntries(named), props: items.map(id => 'b:' + id) };
+    return { ...(base || {}), type: '사람', lineColor: PAL.사람.line, brows: 0, pattern: 0, hair: 0, cloth: 0, fx: 0, tail: 0, patternColor: '', earColor: '', cheekColor: '#FF9FB0', eyeColor: '#2E211B', props: items.map(id => 'b:' + id), ...Object.fromEntries(named) };
   }
 
   const api = { render, layers, wrap, randomConfig, preset, idx, LISTS, ITEMS, PRESETS, STAGE, shade, autoPattern, headBox, PAL };

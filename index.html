@@ -3,13 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>클릭메이커 — 나만의 캐릭터·이모티콘 만들기</title>
+<title>클릭메이커 — 사람얼굴에 귀 달린 병맛 이모티콘 공장</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="사람 얼굴에 동물 귀를 달고 병맛 표정을 골라 만드는 이모티콘 제작기. OGQ·LINE·카카오 규격으로 바로 내려받기.">
 <meta name="apple-mobile-web-app-title" content="클릭메이커">
-<meta name="theme-color" content="#FFFAF1">
+<meta name="theme-color" content="#FFF7EC">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -18,7 +19,7 @@
 </head>
 <body>
 <header>
-  <div class="logo">클릭메이커</div>
+  <div class="logo">클릭메이커 <small>병맛 이모티콘 공장</small></div>
   <span class="state hide" id="state"></span>
   <button id="linkBtn">📱 태블릿 연결</button>
   <button id="undo" aria-label="되돌리기">↶</button>
@@ -79,9 +80,15 @@
 
 <div class="modalbg" id="modalbg">
   <div class="modal">
-    <h3>캐릭터 받기</h3>
-    <p>크기를 고르고 받으세요. 모두 투명 배경 PNG 예요.</p>
+    <h3>캐릭터·이모티콘 받기</h3>
+    <p>크기를 골라 받으세요. 모두 투명 배경 PNG 예요.</p>
     <div class="sizes" id="sizes"></div>
+    <h4 class="packtitle">3사 플랫폼 규격 한 번에 받기</h4>
+    <div class="platforms" id="platforms">
+      <button data-pack="ogq"><b>네이버 OGQ</b><span>740×640 · 메인 240 · 탭 96×74</span></button>
+      <button data-pack="line"><b>LINE</b><span>370×320 · 메인 240 · 탭 96×74</span></button>
+      <button data-pack="kakao"><b>카카오</b><span>360×360 · 아이콘 78×78</span></button>
+    </div>
     <div class="opt2"><span>흰 테두리</span><div class="seg" id="outlineSeg"><button data-o="0" class="on">없음</button><button data-o="1">넣기</button></div>
       <label class="hide" id="thickRow">굵기 <b id="thVal">12</b> <input type="range" id="thick" min="4" max="40" value="12"></label></div>
     <div class="foot"><button id="mClose">닫기</button><button id="mZip">전체 크기 ZIP</button><button class="go" id="mSave">⬇ 받기</button></div>

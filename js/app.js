@@ -20,7 +20,7 @@
   // ---- 부위 ----
   const FACE_VIEW = [270, 230, 460, 460], HEAD_VIEW = [110, 0, 780, 780];
   const CATS = [
-    { key: 'type', label: '유형' },
+    { key: 'type', label: '컨셉' },
     { key: 'face', label: '얼굴', list: FACES, colors: ['faceColor', 'lineColor'], view: HEAD_VIEW },
     { key: 'body', label: '몸통', list: BODIES, colors: [] },
     { key: 'cloth', label: '옷', list: CM.LISTS.cloth, colors: ['clothColor'], view: [230, 470, 540, 540] },
@@ -38,18 +38,12 @@
     { key: 'fx', label: '효과', list: CM.LISTS.fx, colors: [] },
   ];
   const PARTS = CATS.filter(c => c.list), NO_DRAW = ['cloth', 'pose', 'fx'];
-  const COLOR_LABEL = { faceColor: '피부/털', lineColor: '선', earColor: '귀', eyeColor: '눈', cheekColor: '볼', patternColor: '무늬', hairColor: '머리', clothColor: '옷' };
+  const COLOR_LABEL = { faceColor: '피부', lineColor: '선', earColor: '귀', eyeColor: '눈', cheekColor: '볼', patternColor: '무늬', hairColor: '머리', clothColor: '옷' };
   const AUTO = { earColor: c => c.faceColor, patternColor: c => CM.autoPattern(c) };
 
   // ---- 상태 ----
-  function defaultCfg(type = '동물') {
-    const human = type === '사람';
-    return {
-      type, face: 0, body: CM.idx('body', '꼬마'), cloth: 0, pose: 0, fx: 0, ears: human ? 16 : 1, eyes: 3, brows: 0, nose: human ? 10 : 1, mouth: 1, cheeks: CM.idx('cheeks', '말랑'), pattern: 0, hair: human ? 1 : 0, tail: 0,
-      faceColor: { 동물: '#D39A64', 사람: '#FBD9BE', 쪼꼬미: '#FFFFFF' }[type], lineColor: CM.PAL[type].line, eyeColor: '#3A2A20', cheekColor: '#FF8FA3',
-      patternColor: '', hairColor: '#5A3A28', clothColor: '#F4A0B7', earColor: '', props: [],
-    };
-  }
+  // 시작 화면: 사람 얼굴에 고양이 귀를 단 대표 병맛 캐릭터
+  function defaultCfg() { return CM.preset(0); }
   const CFG_KEY = 'clickmaker_cfg', isColor = v => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v), isMine = v => typeof v === 'string' && v.startsWith('c:') && CMRules.isId(v.slice(2));
   const builtIn = id => typeof id === 'string' && id.startsWith('b:') && CM.ITEMS.find(d => 'b:' + d.id === id); // 기본 소품은 'b:이름' 으로 적는다
   // 태블릿은 쉬는 탭을 자주 닫으므로 만들던 캐릭터를 기억해 둔다
@@ -80,7 +74,7 @@
   }
   function toast(text) { const el = $('#toast'); el.textContent = text; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600); }
   // 오래 걸리는 일: 실패하면 반드시 알린다
-  const job = fn => async () => { try { await fn(); } catch (e) { toast(remote && e.name === 'TypeError' ? 'PC 와 연결이 끊겼어요' : e.message || '문제가 생겼어요'); } };
+  const job = fn => async (...args) => { try { await fn(...args); } catch (e) { toast(remote && e.name === 'TypeError' ? 'PC 와 연결이 끊겼어요' : e.message || '문제가 생겼어요'); } };
 
   // ---- 캐릭터 화면 ----
   function drawPreview() {
@@ -97,16 +91,13 @@
   function dragColor(k, v) { beforeDrag = beforeDrag || cfg; cfg = { ...cfg, [k]: v }; drawPreview(); }
   function dropColor() { if (!beforeDrag) return; const prev = beforeDrag; beforeDrag = null; commit(cfg, prev); }
 
-  function changeType(t) {
-    const d = defaultCfg(t), human = t === '사람', was = cfg.type === '사람'; if (t === cfg.type) return cfg;
-    return { ...cfg, type: t, lineColor: d.lineColor, ...(human || was ? { ears: d.ears, nose: d.nose, hair: d.hair, pattern: 0, tail: 0, faceColor: d.faceColor } : {}) };
-  }
+  function changeType(t) { return CM.preset(0); }
   const cell = (attr, on, art, name) => `<div class="opt ${on ? 'on' : ''}" ${attr}><div class="art">${art}</div><span class="n">${name}</span></div>`;
   const mineCell = (p, on, art) => `<div class="opt custom ${on ? 'on' : ''}" data-cid="${p.id}"><div class="art">${art}</div><span class="n">내 그림</span><button class="del" data-del="${p.id}" aria-label="지우기">×</button></div>`;
   function buildGrid() {
     const grid = $('#optgrid'), cat = CATS.find(c => c.key === activeCat), draw = c => CM.render(resolve(c), { view: cat.view || CM.STAGE });
     $('#drawAdd').textContent = NO_DRAW.includes(activeCat) ? '✏️ 소품으로 직접 그리기' : activeCat === 'type' ? '✏️ 부품 직접 그리기' : `✏️ ${cat.label} 직접 그리기`;
-    if (activeCat === 'type') { grid.innerHTML = Object.keys(CM.PAL).map(t => cell(`data-type="${t}"`, cfg.type === t, draw(changeType(t)), t)).join('') + '<h4 class="sect">완성 캐릭터에서 시작하기</h4>' + CM.PRESETS.map(([name], i) => cell(`data-preset="${i}"`, false, draw(CM.preset(i, cfg)), name)).join(''); return; }
+    if (activeCat === 'type') { grid.innerHTML = '<h4 class="sect">완성 캐릭터에서 시작하기</h4>' + CM.PRESETS.map(([name], i) => cell(`data-preset="${i}"`, false, draw(CM.preset(i, cfg)), name)).join(''); return; }
     if (activeCat === 'props') {
       const mine = store.list('props').map(p => mineCell(p, cfg.props.includes(p.id), `<img src="${p.url}" alt="">`)).join('');
       grid.innerHTML = mine + CM.ITEMS.map(d => cell(`data-cid="b:${d.id}"`, cfg.props.includes('b:' + d.id), draw({ ...cfg, props: ['b:' + d.id] }), d.name)).join(''); return;
@@ -134,14 +125,24 @@
 
   // ---- 받기 ----
   const SIZES = [
-    { id: 'kakao', nm: '카카오', w: 360, h: 360 }, { id: 'kakaotab', nm: '카카오 탭', w: 78, h: 78, head: true }, { id: 'ogq', nm: '네이버 OGQ', w: 740, h: 640 },
-    { id: 'ogqtab', nm: '네이버 탭', w: 96, h: 74, head: true }, { id: 'ogqmain', nm: '네이버 메인', w: 240, h: 240 }, { id: 'orig', nm: '원본', w: 1080, h: 1080 },
+    { id: 'kakao', nm: '카카오 이모티콘', w: 360, h: 360 }, { id: 'kakaoicon', nm: '카카오 아이콘', w: 78, h: 78, head: true }, { id: 'ogq', nm: '네이버 OGQ', w: 740, h: 640 },
+    { id: 'ogqmain', nm: 'OGQ 메인', w: 240, h: 240 }, { id: 'ogqtab', nm: 'OGQ 탭', w: 96, h: 74, head: true },
+    { id: 'line', nm: 'LINE 스티커', w: 370, h: 320 }, { id: 'linemain', nm: 'LINE 메인', w: 240, h: 240 }, { id: 'linetab', nm: 'LINE 탭', w: 96, h: 74, head: true },
+    { id: 'orig', nm: '원본', w: 1080, h: 1080 },
   ];
   let selSize = 'ogq', outline = false, thick = 12;
   const buildSizes = () => { $('#sizes').innerHTML = SIZES.map(s => `<button class="size ${s.id === selSize ? 'on' : ''}" data-s="${s.id}"><b>${s.nm}</b><span>${s.w}×${s.h}${s.head ? ' · 얼굴만' : ''}</span></button>`).join(''); };
-  async function renderSize(s) {
-    const c = resolve(cfg), pic = await X.paint(c, { w: s.w, h: s.h, headOnly: s.head, view: s.head ? await X.fitView(c, { headOnly: true }) : CM.STAGE });
-    return X.toBlob(outline ? X.addOutline(pic, Math.max(1, Math.round(thick * s.w / 740))) : pic);
+  async function renderSize(s, forceOutline = outline) {
+    const c = resolve(cfg), view = s.view || (s.head ? await X.fitView(c, { headOnly: true }) : CM.STAGE);
+    const pic = await X.paint(c, { w: s.w, h: s.h, headOnly: s.head, view });
+    return X.toBlob(forceOutline ? X.addOutline(pic, Math.max(1, Math.round(thick * s.w / 740))) : pic);
+  }
+  // 플랫폼별 규격 묶음으로 바로 받기
+  async function platformZip(kind) {
+    const sets = { ogq: ['ogq', 'ogqmain', 'ogqtab'], line: ['line', 'linemain', 'linetab'], kakao: ['kakao', 'kakaoicon'] };
+    const names = { ogq: 'OGQ', line: 'LINE', kakao: '카카오' }, files = [];
+    for (const id of sets[kind]) { const s = SIZES.find(x => x.id === id); files.push({ name: `${id}_${s.w}x${s.h}.png`, blob: await renderSize(s, true) }); }
+    if (await X.saveZip(files, `clickmaker_${names[kind]}_규격세트.zip`)) toast(`${names[kind]} 규격 세트를 받았어요`);
   }
   const fileOf = s => `${s.nm}_${s.w}x${s.h}.png`;
   const saveOne = job(async () => { const s = SIZES.find(x => x.id === selSize); if (await X.save(await renderSize(s), `${cfg.type}_${fileOf(s)}`)) toast('받았어요'); });
@@ -149,14 +150,18 @@
 
   // ---- 이모티콘 24종: 글자, 눈, 입, 포즈, 효과 ----
   const EMO = [
-    ['안녕!', '웃는', '활짝', '안녕'], ['고마워', '감은', '미소', '두 손 모아', '반짝반짝'], ['사랑해', '하트', '고양이 활짝', '하트 들기', '하트 뿅뿅'],
-    ['수고했어', '웃는', '미소', '최고'], ['미안해', '그렁그렁', '시무룩', '두 손 모아', '땀 한 방울'], ['축하해', '반짝', '함박웃음', '만세', '꽃가루'],
-    ['좋아좋아', '별빛', '헤헤', '볼 감싸기', '반짝반짝'], ['화이팅!', '활활', '이 악물', '응원'], ['헐…', '동공지진', '작은 오', '기본', '느낌표'],
-    ['응응', '웃는', '고양이', '기본', '랄랄라'], ['넵!', '또렷', '미소', '허리에 손', '번쩍'], ['ㅋㅋㅋ', '꾸욱', '함박웃음', '짝짝짝'],
-    ['배고파', '게슴츠레', '침 줄줄', '기본', '말줄임'], ['졸려…', '피곤', '하품', '기본', '쿨쿨'], ['보고싶어', '울먹', '삐죽', '꽃다발'],
-    ['잘자', '감은', '미소', '이불 쏙', '쿨쿨'], ['굿모닝', '반짝', '활짝', '커피', '반짝반짝'], ['오키!', '윙크', '미소', '브이'],
-    ['대박!', '별', '활짝', '만세', '번쩍'], ['힘내', '웃는', '헤헤', '뽀뽀 날리기'], ['괜찮아?', '울먹', '물결', '두 손 모아', '물음표'],
-    ['어디야?', '곁눈질', '일자', '폰 보기', '물음표'], ['밥먹자', '초롱', '냠냠', '밥그릇', '하트 뿅뿅'], ['뿅~', '하트 윙크', '메롱', '안녕', '하트 뿅뿅'],
+    ['월요일이다', '빈 눈', '한숨', '기본', '영혼 가출'], ['출근 완료', '멍때림', '일자', '커피', '땀 한 방울'],
+    ['네 알겠습니다', '반쯤 짜증', '지퍼', '두 손 모아', '말줄임'], ['뭐라고?', '가늘게', '삐뚤 일자', '허리에 손', '물음표'],
+    ['헐', '점 패닉', '헐', '볼 감싸기', '충격 번개'], ['킹받네', '혈안', '이 악물', '화이팅', '화남 표시'],
+    ['ㅋㅋㅋㅋ', '웃는 눈', '빵 터짐', '짝짝짝', '반짝반짝'], ['ㅠㅠ', '폭풍눈물', '울먹', '두 손 모아', '우울 비구름'],
+    ['배고파', '처진 호수', '침 흘림', '라면', '말줄임'], ['밥 먹자', '초롱', '활짝', '라면', '반짝반짝'],
+    ['커피 수혈', '혈안', '하품', '커피', '뻘뻘'], ['뇌정지', '빙글', '으웩', '기본', '뇌정지'],
+    ['집에 갈래', '울먹', '삐죽', '두 손 모아', '우울 비구름'], ['야근 각', '빈 눈', '씁쓸', '노트북', '영혼 가출'],
+    ['살려줘', '동공지진', '비명 O', '볼 감싸기', '뻘뻘'], ['파이팅', '웃는 눈', '활짝', '화이팅', '반짝반짝'],
+    ['고마워', '웃는 눈', '작은 미소', '두 손 모아', '하트 뿅뿅'], ['미안해', '울먹', '삐죽', '두 손 모아', '땀 한 방울'],
+    ['축하해', '스윗 반짝', '활짝', '만세', '반짝반짝'], ['사랑해', '하트', '뽀뽀', '하트 들기', '하트 뿅뿅'],
+    ['잘 자', '웃는 눈', '작은 미소', '기본', '쿨쿨'], ['멘붕', '돌아버림', '찡그림', '볼 감싸기', '물음표 3개'],
+    ['일단 진정', '빈 눈', '지퍼', '엄지척', '땀 한 방울'], ['수고했어', '윙크', '활짝', '엄지척', '반짝반짝'],
   ].map(([text, eyes, mouth, pose, fx = '없음']) => ({ text, eyes: CM.idx('eyes', eyes), mouth: CM.idx('mouth', mouth), pose: CM.idx('pose', pose), fx: CM.idx('fx', fx) }));
   const CUT = { M: 50, GAP: 50, W: 740, H: 640, cols: 6, rows: 4, SW: 4790, SH: 2810 }, TEXT_TOP = 494;
   const spot = i => [CUT.M + (i % CUT.cols) * (CUT.W + CUT.GAP), CUT.M + Math.floor(i / CUT.cols) * (CUT.H + CUT.GAP)];
@@ -237,6 +242,7 @@
     $('#download').onclick = () => { if (mode === 'emo') emoZip(); else if (mode === 'cut') { if (cells.length) cutZip(); else toast('먼저 시트를 올려 주세요'); } else { buildSizes(); modal('#modalbg', true); } };
     $('#mClose').onclick = () => modal('#modalbg', false); $('#modalbg').addEventListener('click', e => { if (e.target === $('#modalbg')) modal('#modalbg', false); });
     $('#sizes').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { selSize = b.dataset.s; buildSizes(); } }; $('#mSave').onclick = saveOne; $('#mZip').onclick = saveAll;
+    $('#platforms').onclick = job(async e => { const b = e.target.closest('[data-pack]'); if (b) await platformZip(b.dataset.pack); });
     $('#outlineSeg').onclick = e => { if (!e.target.dataset.o) return; outline = e.target.dataset.o === '1'; $$('#outlineSeg button').forEach(b => b.classList.toggle('on', b === e.target)); $('#thickRow').classList.toggle('hide', !outline); };
     $('#thick').oninput = e => { thick = +e.target.value; $('#thVal').textContent = thick; };
     $('#emoZip').onclick = emoZip; $('#emoSheet').onclick = emoSheet; $('#emogrid').onclick = e => { const b = e.target.closest('[data-e]'); if (b) editText(+b.dataset.e); };
